@@ -70,7 +70,9 @@ inline bool operator< (const Date& lv, const T rv) {
     return lv.getTDate() < rv;
 }
 template <typename T>
-inline bool operator> (const Date& lv, const T rv) { return rv < lv; }
+inline bool operator> (const Date& lv, const T rv) {
+    return lv.getTDate() > rv;
+}
 template <typename T>
 inline bool operator<=(const Date& lv, const T rv) { return !(lv > rv); }
 template <typename T>

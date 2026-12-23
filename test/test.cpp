@@ -7,7 +7,8 @@ int main(void) {
     test.start();
 
     Date now = Date::now();
-    cout << now.toString('-') << endl;
+    std::cout << now.toString('-') << std::endl;
+    test.assert_true("Date::now() isValid", now.isValid());
 
     Date date(1980, 1, 1);
     test.assert_true(
@@ -131,15 +132,77 @@ int main(void) {
 
     date.setDate(1980, 3, 31);
     date -= 31;
-    test.assert_true(date.toString('-'), date.isValid());
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1980 && date.month() == 2 && date.day() == 29);
 
     date.setDate(1980, 1, 31);
     date += 30;
-    test.assert_true(date.toString('-'), date.isValid());
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1980 && date.month() == 3 && date.day() == 1);
+
+    date.setDate(1980, 12, 30);
+    date += 5;
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1981 && date.month() == 1 && date.day() == 4);
+
+    date.setDate(1980, 1, 15);
+    date.shift(0, -1, 0);
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1979 && date.month() == 12 && date.day() == 15);
+
+    date.setDate(1980, 2, 15);
+    date.shift(0, -3, 0);
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1979 && date.month() == 11 && date.day() == 15);
+
+    date.setDate(1980, 1, 31);
+    date.shift(0, 3, 0);
+    test.assert_true(
+        date.toString('-'),
+        date.year() == 1980 && date.month() == 4 && date.day() == 30);
+
+    test.assert_true(
+        "Leap century 1900/2000",
+        Date::monthSize(1900, 2) == 28 && Date::monthSize(2000, 2) == 29);
+
+    dateBegin.setDate(1980, 11, 1);
+    dateEnd.setDate(1981, 2, 1);
+    diff = Date::diff(dateBegin, dateEnd);
+    test.assert_true(
+        diff.toString('-'),
+        diff.year() == 0 && diff.month() == 3 && diff.day() == 0);
+
+    dateBegin.setDate(1980, 3, 15);
+    dateEnd.setDate(1981, 3, 10);
+    diff = Date::diff(dateBegin, dateEnd);
+    test.assert_true(
+        diff.toString('-'),
+        diff.year() == 0 && diff.month() == 11 && diff.day() == 23);
+
+    dateBegin.setDate(1980, 1, 20);
+    dateEnd.setDate(1980, 2, 5);
+    diff = Date::diff(dateBegin, dateEnd);
+    test.assert_true(
+        diff.toString('-'),
+        diff.year() == 0 && diff.month() == 0 && diff.day() == 16);
+
+    dateBegin.setDate(1980, 1, 31);
+    dateEnd.setDate(1980, 3, 5);
+    diff = Date::diff(dateBegin, dateEnd);
+    test.assert_true(
+        diff.toString('-'),
+        diff.year() == 0 && diff.month() == 1 && diff.day() == 5);
+
+    test.assert_true(
+        "Scalar comparison operators",
+        diff > 0 && !(diff <= 0) && diff >= 0 && diff != 0);
 
     test.finish();
-
-    std::getchar();
 
     return test.getFailed();
 }
